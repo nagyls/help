@@ -1,8 +1,18 @@
 Toltsd le eloszor a Laravel Snippets-et es a Laravel Extra Intellisense
 
+Projekt létrehozása: composer create-project laravel/laravel NagyLevedSamuel_Backend
+cd projtk nev
+code .
+
+env szerkesztese
+
 php artisan make:model -m Kategoria
 
 composer remove laravel/sanctum
+
+vendor mappa torles
+
+vuejs node_modules mappa torles
 
 egyedi: ->unique()
 nem kötelező: ->nullable()
