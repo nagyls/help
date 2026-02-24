@@ -1,0 +1,71 @@
+Toltsd le eloszor a Laravel Snippets-et es a Laravel Extra Intellisense
+
+php artisan make:model -m Kategoria
+
+composer remove laravel/sanctum
+
+egyedi: ->unique()
+nem kötelező: ->nullable()
+hivatkozni masik adatbazisra: 
+$table->foreignId('adott tabla amiben dolgozol')->references('masik tabla amihez hozza kell kotni')->on('masik tabla neve')
+jelenlegi ido: 
+$table->date('hirdetesDatuma')->nullable()->default(DB::raw('CURRENT_TIMESTAMP'));
+
+
+php:
+use HasFactory;
+    public $table = 'kategoriak';
+    public $timestamps = false;
+	
+	ingatlan vege:
+	public $guarded = [];
+	
+php artisan make:model -mc --api Ingatlan
+
+$table->foreignId('kategoria_id')->references('id')->on('kategoriak');
+jelenlegi ido: $table->date('hirdetesDatuma')->nullable()->default(DB::raw('CURRENT_TIMESTAMP'));
+
+
+seeder(feltoltesek->run):
+$kategoriak = ['Ház', 'Lakás', 'Építési telek', 'Garázs', 'Mezőgazdasági terület', 'Ipari ingatlan'];
+        foreach ($kategoriak as $key => $value) {
+            Kategoria::create(['nev' => $value]);
+        }
+		
+
+php, inagatlan:
+belongsTo (vegpontok) -> csak begepelni, utana tabolni
+return $this->belongsTo(Kategoria::class, 'kategoria');
+
+
+api.php:
+Route::get('/ingatlan', [App\Http\Controllers\IngatlanController::class, 'index']);
+index(Controller):
+return Ingatlan::with('kategoria')->get();
+
+Route::post('/ingatlan', [App\Http\Controllers\IngatlanController::class, 'store']);
+store(Controller):
+use Illuminate\Support\Facades\Validator;
+$validator = Validator::make($request->all(), [
+            'kategoria' => 'required',
+            'tehermentes' => 'required',
+            'ar' => 'required'
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['message' => 'Hiányos adatok'], 400);
+        }
+        $ingatlan = Ingatlan::create($request->all());
+        return response()->json(['id'=> $ingatlan->id], 201);
+		
+Route::delete('/ingatlanok', [App\Http\Controllers\IngatlanController::class, 'destroy']);
+destroy(Controller):
+public function destroy($id)
+    {
+        $ingatlan = Ingatlan::where('id', '=', $id);
+        if ($ingatlan->exists()) 
+        {
+            $ingatlan->delete();
+            return response('', 204);
+        }
+        return response('Nem létező ingatlan', 404);
+    }
